@@ -87,7 +87,8 @@ def _apply_seed_palette(data: dict[str, Any]) -> tuple[dict[str, Any], bool]:
     updated_colors.pop("seed", None)
     updated_colors.pop("accent_seed", None)
 
-    updated_colors.update(palette)
+    for key, value in palette.items():
+        updated_colors.setdefault(key, value)
 
     return updated, True
 
