@@ -29,6 +29,9 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: astral-sh/setup-uv@v6
+      - uses: typst-community/setup-typst@v4
+        with:
+          typst-version: '0.14.2'
       - run: sudo apt-get update && sudo apt-get install -y fonts-lato fonts-noto-color-emoji
       - name: Render
         env:
@@ -36,15 +39,15 @@ jobs:
           CV_ID: ${{ matrix.id }}
         run: |
           uv run --locked --python 3.12 --with 'rendercv[full]==2.8' anschmiegcv render --no-sync "$CV_INPUT"
-          mkdir assets
+          mkdir "$RUNNER_TEMP/cv-assets"
           for file in rendercv_output/*.pdf rendercv_output/*.html rendercv_output/*.md rendercv_output/*_[0-9]*.png; do
             [ -f "$file" ] || continue
-            cp "$file" "assets/$CV_ID-${file##*/}"
+            cp "$file" "$RUNNER_TEMP/cv-assets/$CV_ID-${file##*/}"
           done
       - uses: actions/upload-artifact@v4
         with:
           name: ${{ matrix.id }}
-          path: assets/
+          path: ${{ runner.temp }}/cv-assets/
           if-no-files-found: error
           retention-days: 14
 
